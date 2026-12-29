@@ -1,5 +1,7 @@
 import type { City, Unit } from "./types";
 
+const GEOCODING_LIMIT = 10;
+
 interface GeocodingResponse {
   results?: Array<{
     name: string;
@@ -27,10 +29,10 @@ function buildDisplayName(name: string, admin1: string | undefined, country: str
   return [...new Set(parts)].join(", ");
 }
 
-export async function geocodeCity(query: string): Promise<City> {
+export async function searchCities(query: string, limit = GEOCODING_LIMIT): Promise<City[]> {
   const url = new URL("https://geocoding-api.open-meteo.com/v1/search");
   url.searchParams.set("name", query);
-  url.searchParams.set("count", "1");
+  url.searchParams.set("count", String(limit));
   url.searchParams.set("language", "es");
   url.searchParams.set("format", "json");
 
@@ -40,17 +42,14 @@ export async function geocodeCity(query: string): Promise<City> {
   }
 
   const data = (await response.json()) as GeocodingResponse;
-  const result = data.results?.[0];
-  if (!result) {
-    throw new Error(`No se encontró la ciudad "${query}".`);
-  }
+  const results = data.results ?? [];
 
-  return {
+  return results.map((result) => ({
     name: buildDisplayName(result.name, result.admin1, result.country),
     country: result.country ?? "",
     latitude: result.latitude,
     longitude: result.longitude,
-  };
+  }));
 }
 
 export interface CurrentWeather {

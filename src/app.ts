@@ -1,4 +1,4 @@
-import { geocodeCity, getCurrentWeather, getDailyForecast } from "./weather-api";
+import { getCurrentWeather, getDailyForecast, searchCities } from "./weather-api";
 import { loadConfig, sameCity, saveConfig } from "./storage";
 import type { City, Config, Unit } from "./types";
 
@@ -163,7 +163,45 @@ async function addCity(config: Config): Promise<void> {
   }
 
   try {
-    const city = await geocodeCity(name);
+    console.log(cyan("Buscando ciudades..."));
+    const results = await searchCities(name);
+    if (results.length === 0) {
+      console.log(red(`\nNo se encontró la ciudad "${name}".`));
+      return;
+    }
+
+    let city = results[0];
+    if (!city) {
+      console.log(red(`\nNo se encontró la ciudad "${name}".`));
+      return;
+    }
+
+    if (results.length > 1) {
+      console.log("\nSe encontraron varias coincidencias:");
+      results.forEach((result, index) => {
+        console.log(`  ${index + 1}. ${result.name}`);
+      });
+
+      const answer = ask("\nSelecciona la ciudad para agregar (Enter para cancelar): ");
+      if (!answer) {
+        console.log(red("Operación cancelada."));
+        return;
+      }
+
+      const index = Number.parseInt(answer, 10);
+      if (!Number.isInteger(index) || index < 1 || index > results.length) {
+        console.log(red("Selección inválida."));
+        return;
+      }
+
+      const selected = results[index - 1];
+      if (!selected) {
+        console.log(red("Selección inválida."));
+        return;
+      }
+      city = selected;
+    }
+
     const exists = config.cities.some((saved) => sameCity(saved, city) || saved.name.toLowerCase() === city.name.toLowerCase());
     if (exists) {
       console.log(red(`\nLa ciudad "${city.name}" ya está guardada.`));
