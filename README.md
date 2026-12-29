@@ -68,6 +68,20 @@ Suite automática con el runner nativo de Bun (`bun:test`), sin dependencias adi
 
 Cada test usa un archivo de datos temporal (`WEATHER_DATA_FILE`), por lo que nunca modifica `weather-data.json`. `bun run build` solo compila el binario si todos los tests pasan.
 
+## Releases automáticos
+
+El workflow `.github/workflows/release.yml` se ejecuta en cada push a `main`:
+
+1. Lee `version` de `package.json` y comprueba si el tag `v<version>` ya existe en el remoto. Si ya existe, termina sin hacer cambios.
+2. Si el tag no existe, ejecuta `bun run build` (tests + compilación) en runners nativos de Linux, macOS y Windows.
+3. Si todos los builds pasan, crea el tag `v<version>` (apuntando al commit publicado), genera una GitHub Release con notas automáticas y adjunta los binarios:
+   - `weather-linux-x64`
+   - `weather-macos-arm64`
+   - `weather-macos-x64`
+   - `weather-windows-x64.exe`
+
+Para publicar una nueva versión, incrementa `"version"` en `package.json` y haz push (o merge) a `main`.
+
 ### Ejemplo del menú
 
 ```bash
