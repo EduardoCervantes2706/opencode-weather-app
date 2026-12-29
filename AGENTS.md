@@ -1,7 +1,7 @@
 # AGENTS.md
 
 ## Repo snapshot
-- Small Bun + TypeScript CLI. Entrypoint: `index.ts` -> `src/app.ts` (menu/flow), `src/weather-api.ts` (Open-Meteo), `src/storage.ts` (JSON persistence), `src/types.ts`.
+- Small Bun + TypeScript CLI. Entrypoint: `src/index.ts` -> `src/presentation/menu.ts` (menu/flow), `src/actions/*` (user actions), `src/api/*` (Open-Meteo), `src/storage/*` (JSON persistence), `src/types/*`, `src/utils/*`. The `src/` layout follows `references/file-structure.md`.
 - No tests, CI, or extra workspaces/config beyond root files. Package manager/runtime: Bun (`bun.lock` present). Do not hand-edit `node_modules/`.
 
 ## Commands (verified)
@@ -22,7 +22,7 @@ No lint/format/test scripts are configured in `package.json`. Do not invent them
   - Geocoding: `https://geocoding-api.open-meteo.com/v1/search?name=<city>&count=10&language=es&format=json` (up to 10 matches; when adding a city the user picks from matches if ambiguous)
   - Forecast (current): `https://api.open-meteo.com/v1/forecast?latitude=<lat>&longitude=<lon>&current=temperature_2m&temperature_unit=<celsius|fahrenheit>`
   - Forecast (7-day daily): `https://api.open-meteo.com/v1/forecast?latitude=<lat>&longitude=<lon>&daily=temperature_2m_max,temperature_2m_min,weather_code&temperature_unit=<celsius|fahrenheit>&timezone=auto&forecast_days=7`
-- Local persistence is `weather-data.json` in the project root (gitignored); schema `{ defaultCity, cities: [{name,country,latitude,longitude}], unit }`. `src/storage.ts` is the only disk layer.
+- Local persistence is `weather-data.json` in the project root (gitignored); schema `{ defaultCity, cities: [{name,country,latitude,longitude}], unit }`. `src/storage/` is the only disk layer (`dataFile.ts` handles reads/writes; `citiesStorage.ts` and `settingsStorage.ts` expose domain operations).
 
 ## When changing things
 - Keep CLI/menu text and behavior aligned with `README.md` unless the user asks otherwise.

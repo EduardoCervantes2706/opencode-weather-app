@@ -1,10 +1,8 @@
 import { mkdir } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
-import type { City, Config, Unit } from "./types";
-
-// Stored in the project root (next to package.json). Resolved from cwd so it works
-// both with `bun run index.ts` and the compiled binary when run from the project.
-const DATA_FILE = resolve(process.cwd(), "weather-data.json");
+import { dirname } from "node:path";
+import type { City } from "../types/City";
+import type { Config, Unit } from "../types/Config";
+import { DATA_FILE } from "../utils/constants";
 
 const DEFAULT_CONFIG: Config = {
   defaultCity: null,
@@ -43,10 +41,10 @@ function normalizeConfig(value: unknown): Config {
   return { defaultCity, cities, unit };
 }
 
-export async function loadConfig(): Promise<Config> {
+export async function loadData(): Promise<Config> {
   const file = Bun.file(DATA_FILE);
   if (!(await file.exists())) {
-    await saveConfig(DEFAULT_CONFIG);
+    await saveData(DEFAULT_CONFIG);
     return { ...DEFAULT_CONFIG, cities: [] };
   }
 
@@ -54,21 +52,15 @@ export async function loadConfig(): Promise<Config> {
     const data = await file.json();
     const config = normalizeConfig(data);
     // If the file was malformed/partial, persist a clean version.
-    await saveConfig(config);
+    await saveData(config);
     return config;
   } catch {
-    await saveConfig(DEFAULT_CONFIG);
+    await saveData(DEFAULT_CONFIG);
     return { ...DEFAULT_CONFIG, cities: [] };
   }
 }
 
-export async function saveConfig(config: Config): Promise<void> {
+export async function saveData(config: Config): Promise<void> {
   await mkdir(dirname(DATA_FILE), { recursive: true });
   await Bun.write(DATA_FILE, JSON.stringify(config, null, 2) + "\n");
 }
-
-export function sameCity(a: City, b: Pick<City, "latitude" | "longitude">): boolean {
-  return a.latitude === b.latitude && a.longitude === b.longitude;
-}
-
-export { DATA_FILE };

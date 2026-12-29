@@ -49,7 +49,7 @@ Los datos locales se guardan en `weather-data.json` (raíz del proyecto, ignorad
 
 ```bash
 bun install
-bun run index.ts      # ejecutar
+bun run src/index.ts  # ejecutar (también: bun run start)
 bun run typecheck     # verificar tipos
 bun run build         # generar binario ./weather
 ```

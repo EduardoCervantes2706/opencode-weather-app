@@ -1,16 +1,6 @@
-import type { City, Unit } from "./types";
-
-const GEOCODING_LIMIT = 10;
-
-interface GeocodingResponse {
-  results?: Array<{
-    name: string;
-    country?: string;
-    admin1?: string;
-    latitude: number;
-    longitude: number;
-  }>;
-}
+import type { Unit } from "../types/Config";
+import type { CurrentWeather, DailyForecast, DailyForecastDay } from "../types/Weather";
+import { FORECAST_API_URL } from "../utils/constants";
 
 interface ForecastResponse {
   current?: {
@@ -23,38 +13,18 @@ interface ForecastResponse {
   reason?: string;
 }
 
-function buildDisplayName(name: string, admin1: string | undefined, country: string | undefined): string {
-  const parts = [name, admin1, country].filter((part): part is string => Boolean(part && part.trim()));
-  // Avoid repeating the same label (some responses duplicate name/admin1/country)
-  return [...new Set(parts)].join(", ");
-}
-
-export async function searchCities(query: string, limit = GEOCODING_LIMIT): Promise<City[]> {
-  const url = new URL("https://geocoding-api.open-meteo.com/v1/search");
-  url.searchParams.set("name", query);
-  url.searchParams.set("count", String(limit));
-  url.searchParams.set("language", "es");
-  url.searchParams.set("format", "json");
-
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(`No se pudo buscar la ciudad (HTTP ${response.status}).`);
-  }
-
-  const data = (await response.json()) as GeocodingResponse;
-  const results = data.results ?? [];
-
-  return results.map((result) => ({
-    name: buildDisplayName(result.name, result.admin1, result.country),
-    country: result.country ?? "",
-    latitude: result.latitude,
-    longitude: result.longitude,
-  }));
-}
-
-export interface CurrentWeather {
-  temperature: number;
-  unit: string;
+interface DailyForecastResponse {
+  daily?: {
+    time?: string[];
+    temperature_2m_max?: number[];
+    temperature_2m_min?: number[];
+    weather_code?: number[];
+  };
+  daily_units?: {
+    temperature_2m_max?: string;
+  };
+  error?: boolean;
+  reason?: string;
 }
 
 export async function getCurrentWeather(
@@ -62,7 +32,7 @@ export async function getCurrentWeather(
   longitude: number,
   unit: Unit,
 ): Promise<CurrentWeather> {
-  const url = new URL("https://api.open-meteo.com/v1/forecast");
+  const url = new URL(FORECAST_API_URL);
   url.searchParams.set("latitude", String(latitude));
   url.searchParams.set("longitude", String(longitude));
   url.searchParams.set("current", "temperature_2m");
@@ -88,39 +58,13 @@ export async function getCurrentWeather(
   return { temperature, unit: unitLabel };
 }
 
-export interface DailyForecastDay {
-  date: string;
-  min: number;
-  max: number;
-  weatherCode: number;
-}
-
-export interface DailyForecast {
-  days: DailyForecastDay[];
-  unit: string;
-}
-
-interface DailyForecastResponse {
-  daily?: {
-    time?: string[];
-    temperature_2m_max?: number[];
-    temperature_2m_min?: number[];
-    weather_code?: number[];
-  };
-  daily_units?: {
-    temperature_2m_max?: string;
-  };
-  error?: boolean;
-  reason?: string;
-}
-
 export async function getDailyForecast(
   latitude: number,
   longitude: number,
   unit: Unit,
   days = 7,
 ): Promise<DailyForecast> {
-  const url = new URL("https://api.open-meteo.com/v1/forecast");
+  const url = new URL(FORECAST_API_URL);
   url.searchParams.set("latitude", String(latitude));
   url.searchParams.set("longitude", String(longitude));
   url.searchParams.set("daily", "temperature_2m_max,temperature_2m_min,weather_code");
