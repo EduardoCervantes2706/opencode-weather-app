@@ -1,1 +1,3 @@
-console.log("Hello via Bun!");
+import { run } from "./src/app";
+
+await run();
