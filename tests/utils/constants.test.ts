@@ -25,7 +25,7 @@ describe("constants", () => {
       expect(getDataFile()).toBe(resolve(process.cwd(), "weather-data.json"));
 
       process.env.WEATHER_DATA_FILE = "/tmp/opencode/otro-weather.json";
-      expect(getDataFile()).toBe("/tmp/opencode/otro-weather.json");
+      expect(getDataFile()).toBe(resolve("/tmp/opencode/otro-weather.json"));
 
       process.env.WEATHER_DATA_FILE = "relativo.json";
       expect(getDataFile()).toBe(resolve(process.cwd(), "relativo.json"));
