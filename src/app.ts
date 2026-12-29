@@ -1,4 +1,4 @@
-import { geocodeCity, getCurrentWeather } from "./weather-api";
+import { geocodeCity, getCurrentWeather, getDailyForecast } from "./weather-api";
 import { loadConfig, sameCity, saveConfig } from "./storage";
 import type { City, Config, Unit } from "./types";
 
@@ -49,7 +49,8 @@ function printMenu(config: Config): void {
   4. Eliminar ciudad
   5. Establecer ciudad default
   6. Ajustes (${unit})
-  7. Salir
+  7. Pronóstico 7 días (ciudad default)
+  8. Salir
 ════════════════════════════════════════`),
   );
 }
@@ -75,6 +76,62 @@ async function showDefaultWeather(config: Config): Promise<void> {
 
   try {
     await showCityWeather(city, config.unit);
+  } catch (error) {
+    console.log(red(`\n${messageForError(error)}`));
+  }
+}
+
+function weatherCodeLabel(code: number): string {
+  const labels: Record<number, string> = {
+    0: "Cielo despejado",
+    1: "Mayormente despejado",
+    2: "Parcialmente nublado",
+    3: "Nublado",
+    45: "Niebla",
+    48: "Niebla con escarcha",
+    51: "Llovizna ligera",
+    53: "Llovizna moderada",
+    55: "Llovizna intensa",
+    56: "Llovizna helada ligera",
+    57: "Llovizna helada intensa",
+    61: "Lluvia leve",
+    63: "Lluvia moderada",
+    65: "Lluvia intensa",
+    66: "Lluvia helada ligera",
+    67: "Lluvia helada intensa",
+    71: "Nevada leve",
+    73: "Nevada moderada",
+    75: "Nevada intensa",
+    77: "Granos de nieve",
+    80: "Chubascos leves",
+    81: "Chubascos moderados",
+    82: "Chubascos violentos",
+    85: "Chubascos de nieve leves",
+    86: "Chubascos de nieve intensos",
+    95: "Tormenta",
+    96: "Tormenta con granizo leve",
+    97: "Tormenta fuerte",
+    99: "Tormenta con granizo fuerte",
+  };
+  return labels[code] ?? `Clima (código ${code})`;
+}
+
+async function showDailyForecast(config: Config): Promise<void> {
+  const city = findDefaultCity(config);
+  if (!city) {
+    console.log(red("\nNo hay una ciudad por defecto configurada. Usa la opción 5 para establecerla."));
+    return;
+  }
+
+  console.log(cyan(`\nCargando pronóstico de 7 días para ${city.name}...`));
+  try {
+    const forecast = await getDailyForecast(city.latitude, city.longitude, config.unit, 7);
+    console.log(`\nPronóstico 7 días para ${city.name}:`);
+    for (const day of forecast.days) {
+      const min = yellow(`${formatTemperature(day.min)} ${forecast.unit}`);
+      const max = yellow(`${formatTemperature(day.max)} ${forecast.unit}`);
+      console.log(`- ${day.date}: mín ${min} / máx ${max} (${weatherCodeLabel(day.weatherCode)})`);
+    }
   } catch (error) {
     console.log(red(`\n${messageForError(error)}`));
   }
@@ -229,13 +286,17 @@ export async function run(): Promise<void> {
         pause();
         break;
       case "7":
+        await showDailyForecast(config);
+        pause();
+        break;
+      case "8":
         console.log("\n¡Hasta luego!");
         return;
       case null:
         console.log(red("\nEntrada cerrada. Saliendo."));
         return;
       default:
-        console.log(red("\nOpción inválida. Selecciona una opción del 1 al 7."));
+        console.log(red("\nOpción inválida. Selecciona una opción del 1 al 8."));
         pause();
         break;
     }

@@ -1,6 +1,6 @@
 ## Weather CLI APP
 
-Aplicación de consola en Bun + TypeScript para consultar el clima actual por ciudad.
+Aplicación de consola en Bun + TypeScript para consultar el clima actual y el pronóstico de 7 días por ciudad.
 
 ### Opciones (menú)
 
@@ -10,7 +10,8 @@ Aplicación de consola en Bun + TypeScript para consultar el clima actual por ci
 - 4. Eliminar ciudad
 - 5. Establecer ciudad default
 - 6. Ajustes (°C/°F)
-- 7. Salir
+- 7. Pronóstico 7 días (ciudad default)
+- 8. Salir
 
 ## Stack
 
@@ -22,10 +23,12 @@ Aplicación de consola en Bun + TypeScript para consultar el clima actual por ci
 
 1. Geocoding (obtener coordenadas):
 2. Forecast (clima actual):
+3. Forecast (pronóstico diario 7 días):
 
 ```text
 https://geocoding-api.open-meteo.com/v1/search?name=Ottawa&count=1&language=es&format=json
 https://api.open-meteo.com/v1/forecast?latitude=45.41117&longitude=-75.69812&current=temperature_2m&temperature_unit=celsius
+https://api.open-meteo.com/v1/forecast?latitude=45.41117&longitude=-75.69812&daily=temperature_2m_max,temperature_2m_min,weather_code&temperature_unit=celsius&timezone=auto&forecast_days=7
 ```
 
 ## Persistencia
@@ -61,7 +64,8 @@ bun run build         # generar binario ./weather
   4. Eliminar ciudad
   5. Establecer ciudad default
   6. Ajustes (°C)
-  7. Salir
+  7. Pronóstico 7 días (ciudad default)
+  8. Salir
 ════════════════════════════════════════
   Selecciona una opción:
 ```
