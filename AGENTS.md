@@ -3,7 +3,7 @@
 ## Repo snapshot
 - Small Bun + TypeScript CLI. Entrypoint: `src/index.ts` -> `src/presentation/menu.ts` (menu/flow), `src/actions/*` (user actions), `src/api/*` (Open-Meteo), `src/storage/*` (JSON persistence), `src/types/*`, `src/utils/*`. The `src/` layout follows `references/file-structure.md`.
 - Automated test suite in `tests/` (mirror of `src/`) using Bun's built-in `bun:test`, with helpers in `tests/helpers/`. No extra workspaces or test dependencies beyond `@types/bun`. Package manager/runtime: Bun (`bun.lock` present). Do not hand-edit `node_modules/`.
-- CI/release: `.github/workflows/release.yml` runs on push to `main`. It reads `version` from `package.json`, skips if tag `v<version>` already exists on origin, otherwise runs `bun run build` on native runners (`ubuntu-latest`, `macos-14`, `macos-13`, `windows-latest`), and creates tag `v<version>` + GitHub Release with the 4 renamed binaries via `gh release create`.
+- CI/release: `.github/workflows/release.yml` runs on push to `main`. It reads `version` from `package.json`, skips if tag `v<version>` already exists on origin, otherwise runs `bun run build` on native runners (`ubuntu-latest`, `macos-15` arm64, `macos-15-intel` x64, `windows-latest`; actions/checkout@v6, upload-artifact@v6, download-artifact@v7, all on Node 24), and creates tag `v<version>` + GitHub Release with the 4 renamed binaries via `gh release create`.
 
 ## Commands (verified)
 - Install deps: `bun install`

@@ -21,7 +21,7 @@ jobs:
       should_release: ${{ steps.check_tag.outputs.should_release }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Read version from package.json
         id: version
@@ -60,16 +60,16 @@ jobs:
         include:
           - os: ubuntu-latest
             asset: weather-linux-x64
-          - os: macos-14
+          - os: macos-15
             asset: weather-macos-arm64
-          - os: macos-13
+          - os: macos-15-intel
             asset: weather-macos-x64
           - os: windows-latest
             asset: weather-windows-x64.exe
     runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
@@ -90,7 +90,7 @@ jobs:
           fi
 
       - name: Upload binary artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: ${{ matrix.asset }}
           path: ${{ matrix.asset }}
@@ -108,7 +108,7 @@ jobs:
       TAG: ${{ needs.check-version.outputs.tag }}
     steps:
       - name: Download all binary artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           path: dist
           merge-multiple: true
