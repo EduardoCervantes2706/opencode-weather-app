@@ -26,3 +26,6 @@ No lint/format/test scripts are configured in `package.json`. Do not invent them
 ## When changing things
 - Keep CLI/menu text and behavior aligned with `README.md` unless the user asks otherwise.
 - If you change commands/behavior/storage, update `README.md`, `package.json` scripts, and this file together.
+
+## Revisiones
+- Se implementa el archivo @ideas-revision.md para hacer mejoras en la app. 
