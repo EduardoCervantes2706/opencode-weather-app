@@ -1,6 +1,8 @@
 import { resolve } from "node:path";
 
-export const DATA_FILE = resolve(process.cwd(), "weather-data.json");
+export function getDataFile(): string {
+  return resolve(process.env.WEATHER_DATA_FILE ?? "weather-data.json");
+}
 export const GEOCODING_LIMIT = 10;
 export const FORECAST_DAYS = 7;
 export const EXIT_OPTION = "8";

@@ -51,8 +51,22 @@ Los datos locales se guardan en `weather-data.json` (raíz del proyecto, ignorad
 bun install
 bun run src/index.ts  # ejecutar (también: bun run start)
 bun run typecheck     # verificar tipos
-bun run build         # generar binario ./weather
+bun run test          # ejecutar todos los tests
+bun run test:coverage # ejecutar tests con cobertura
+bun run build         # ejecutar tests y generar binario ./weather
 ```
+
+## Tests
+
+Suite automática con el runner nativo de Bun (`bun:test`), sin dependencias adicionales ni acceso a la red. Los archivos están en `tests/`, espejo de `src/`:
+
+- `tests/utils/`: formateo, colores y constantes.
+- `tests/storage/`: persistencia, normalización y operaciones de ciudades/unidades.
+- `tests/api/`: peticiones a geocoding y forecast con `fetch` mockeado.
+- `tests/presentation/`: entrada, salida y flujo del menú.
+- `tests/actions/`: cada acción del menú con datos temporales y mocks de `fetch`/`prompt`.
+
+Cada test usa un archivo de datos temporal (`WEATHER_DATA_FILE`), por lo que nunca modifica `weather-data.json`. `bun run build` solo compila el binario si todos los tests pasan.
 
 ### Ejemplo del menú
 

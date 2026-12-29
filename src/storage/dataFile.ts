@@ -2,7 +2,7 @@ import { mkdir } from "node:fs/promises";
 import { dirname } from "node:path";
 import type { City } from "../types/City";
 import type { Config, Unit } from "../types/Config";
-import { DATA_FILE } from "../utils/constants";
+import { getDataFile } from "../utils/constants";
 
 const DEFAULT_CONFIG: Config = {
   defaultCity: null,
@@ -42,7 +42,7 @@ function normalizeConfig(value: unknown): Config {
 }
 
 export async function loadData(): Promise<Config> {
-  const file = Bun.file(DATA_FILE);
+  const file = Bun.file(getDataFile());
   if (!(await file.exists())) {
     await saveData(DEFAULT_CONFIG);
     return { ...DEFAULT_CONFIG, cities: [] };
@@ -61,6 +61,7 @@ export async function loadData(): Promise<Config> {
 }
 
 export async function saveData(config: Config): Promise<void> {
-  await mkdir(dirname(DATA_FILE), { recursive: true });
-  await Bun.write(DATA_FILE, JSON.stringify(config, null, 2) + "\n");
+  const file = getDataFile();
+  await mkdir(dirname(file), { recursive: true });
+  await Bun.write(file, JSON.stringify(config, null, 2) + "\n");
 }

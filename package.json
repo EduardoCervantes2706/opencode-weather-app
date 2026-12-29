@@ -6,7 +6,9 @@
   "scripts": {
     "start": "bun run src/index.ts",
     "typecheck": "bun check",
-    "build": "bun build ./src/index.ts --compile --outfile weather",
+    "test": "bun test",
+    "test:coverage": "bun test --coverage",
+    "build": "bun run test && bun build ./src/index.ts --compile --outfile weather",
     "dev": "bun run src/index.ts --watch"
   },
   "devDependencies": {
